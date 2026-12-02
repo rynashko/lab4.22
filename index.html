@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Yahor Rynashko - VideoMaker & Motion Designer</title>
+    
+    <!-- Шрифты в стиле швейцарской типографики -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-paper: #dadada;
+            --ink-black: #111111;
+            --white: #ffffff;
+            --card-grey: #cdcdcd;
+            --scale: 1;
+            --stage-h: 900px;
+            --ease-wow: cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        html, body {
+            background-color: var(--bg-paper);
+            color: var(--ink-black);
+            font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-weight: 500;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a, button {
+            color: inherit;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        /* Закреплённый навигатор (всегда виден при скроллинге) */
+        .nav-pill {
+            position: fixed;
+            left: 36px;
+            top: 28px;
+            z-index: 9000;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(17, 17, 17, 0.08);
+            border-radius: 99px;
+            display: flex;
+            padding: 4px;
+            font-size: 14px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+        }
+
+        .nav-pill a {
+            position: relative;
+            z-index: 2;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            border-radius: 99px;
+            color: var(--ink-black);
+            transition: color 0.25s ease;
+        }
+
+        .nav-pill a.active {
+            color: var(--white);
+        }
+
+        .nav-blob {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            background: var(--ink-black);
+            border-radius: 99px;
+            z-index: 1;
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Кнопка связи на одном уровне с навигатором */
+        .btn-dark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--ink-black);
+            color: var(--white);
+            border-radius: 99px;
+            font-size: 14px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-dark:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .header-contact {
+            position: fixed;
+            right: 36px;
+            top: 28px;
+            z-index: 9000;
+            width: 144px;
+            height: 48px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+        }
+
+        /* Контейнер-сцена на всю ширину экрана */
+        .hero-wrapper {
+            position: relative;
+            width: 100%;
+            height: calc(var(--stage-h) * var(--scale));
+            overflow: hidden;
+            background-color: var(--bg-paper);
+        }
+
+        .stage {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1440px;
+            height: var(--stage-h);
+            transform: scale(var(--scale));
+            transform-origin: 0 0;
+        }
+
+        .stage > * {
+            position: absolute;
+        }
+
+        /* 1. Центральное фото: макушка не режется сверху, низ плавно растворяется */
+        .hero-photo {
+            left: 345px;
+            top: 30px;
+            width: 750px;
+            height: 870px;
+            -webkit-mask-image:
+                linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent),
+                linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+            -webkit-mask-composite: source-in;
+            mask-image:
+                linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent),
+                linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+            mask-composite: intersect;
+            pointer-events: none;
+        }
+
+        .hero-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 6%;
+            display: block;
+            filter: grayscale(1) contrast(1.08);
+            transition: transform 0.15s ease-out;
+        }
+
+        /* 2. Левая колонка: VIDEO EDITOR и подпись роли */
+        .hero-title {
+            left: 57px;
+            top: 245px;
+            font-family: "Archivo", sans-serif;
+            font-stretch: 104%;
+            font-variation-settings: "wdth" 104;
+            font-weight: 640;
+            font-size: 94px;
+            line-height: 0.88;
+            letter-spacing: -0.06em;
+            text-transform: uppercase;
+        }
+
+        .hero-title .line {
+            display: block;
+            overflow: hidden;
+            padding-bottom: 6px;
+        }
+
+        .hero-title .line span {
+            display: block;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(105%); }
+            to { transform: translateY(0); }
+        }
+
+        .role-subtitle {
+            left: 57px;
+            top: 465px;
+            width: 280px;
+            font-size: 16px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--ink-black);
+        }
+
+        .availability-status {
+            left: 57px;
+            top: 535px;
+            display: inline-flex;
+            align-items: center;
+            font-size: 14px;
+            color: rgba(17, 17, 17, 0.78);
+        }
+
+        .availability-status span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--ink-black);
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            50% { opacity: 0.25; }
+        }
+
+        /* 3. Правая колонка: крупный текст «Что делаю» с наклоном вглубь */
+        .right-doing {
+            left: 990px;
+            top: 270px;
+            width: 395px;
+            perspective: 750px;
+        }
+
+        .right-doing-inner {
+            transform: rotateY(-14deg) rotateX(5deg) scale(1.03);
+            transform-origin: right center;
+            transition: transform 0.4s var(--ease-wow);
+        }
+
+        .right-doing:hover .right-doing-inner {
+            transform: rotateY(-8deg) rotateX(2deg) scale(1.05);
+        }
+
+        .right-doing .label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(17, 17, 17, 0.58);
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .right-doing p {
+            font-family: "Archivo", sans-serif;
+            font-weight: 600;
+            font-size: 27px;
+            line-height: 1.16;
+            letter-spacing: -0.03em;
+            color: var(--ink-black);
+        }
+
+        /* Софт внизу по центру */
+        .software-logos {
+            left: 440px;
+            top: 815px;
+            width: 560px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--ink-black);
+            font-family: "Archivo", sans-serif;
+            font-stretch: 112%;
+            font-variation-settings: "wdth" 112;
+            font-weight: 600;
+            font-size: 17px;
+            opacity: 0.85;
+        }
+
+        /* Адаптив под мобильные устройства для секции 1 и навигатора */
+        @media (max-width: 760px) {
+            .nav-pill {
+                top: auto;
+                bottom: 16px;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 13px;
+                height: 44px;
+            }
+            .nav-pill a {
+                padding: 0 14px;
+            }
+            .header-contact {
+                top: 16px;
+                right: 16px;
+                width: 118px;
+                height: 44px;
+                font-size: 13px;
+            }
+            .hero-wrapper {
+                width: 100%;
+                height: auto;
+                overflow: visible;
+            }
+            .stage {
+                position: relative;
+                width: 100%;
+                height: auto;
+                transform: none !important;
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+                padding: 76px 16px 32px;
+            }
+            .stage > * {
+                position: relative !important;
+                left: auto !important;
+                right: auto !important;
+                top: auto !important;
+            }
+            .hero-title {
+                font-size: 62px;
+                order: 1;
+                width: auto;
+            }
+            .role-subtitle {
+                order: 2;
+                width: auto;
+            }
+            .availability-status {
+                order: 3;
+            }
+            .hero-photo {
+                order: 4;
+                width: calc(100% + 32px);
+                margin: 0 -16px;
+                height: 450px;
+                -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+                mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+            }
+            .hero-photo img {
+                object-position: 50% 6%;
+            }
+            .right-doing {
+                order: 5;
+                width: 100%;
+                perspective: none;
+            }
+            .right-doing-inner {
+                transform: none;
+            }
+            .right-doing p {
+                font-size: 21px;
+            }
+            .software-logos {
+                order: 6;
+                width: 100%;
+                font-size: 12px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+
+        /* =========================================================
+           СЕКЦИЯ 2: 3D-ШАР КЕЙСОВ С ФОНОВОЙ ТИПОГРАФИКОЙ
+           ========================================================= */
+        .sphere-section {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100vh;
+            min-height: 720px;
+            background: linear-gradient(
+                180deg,
+                var(--bg-paper) 0%,
+                #8f8f8f 5%,
+                #3a3a3d 12%,
+                #121213 20%,
+                #121213 100%
+            );
+            color: #f4f4f4;
+            overflow: hidden;
+            user-select: none;
+            cursor: grab;
+        }
+
+        .sphere-section:active {
+            cursor: grabbing;
+        }
+
+        .sphere-bg-watermark {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            pointer-events: none;
+            text-align: center;
+            width: 100%;
+            padding: 0 24px;
+        }
+
+        .sphere-bg-watermark span {
+            display: block;
+            font-family: "Archivo", sans-serif;
+            font-stretch: 112%;
+            font-variation-settings: "wdth" 112;
+            font-weight: 800;
+            font-size: clamp(68px, 13.5vw, 220px);
+            line-height: 0.88;
+            letter-spacing: -0.05em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.065);
+            white-space: nowrap;
+        }
+
+        .sphere-drag-hint {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.38);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .sphere-stage {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 40px;
+            z-index: 5;
+        }
+
+        .sphere-cloud {
+            position: relative;
+            width: 0;
+            height: 0;
+        }
+
+        .sphere-card {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 210px;
+            height: 142px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+            will-change: transform, opacity;
+            transition:
+                width 0.35s var(--ease-wow),
+                height 0.35s var(--ease-wow),
+                box-shadow 0.35s ease,
+                border-color 0.25s ease;
+        }
+
+        .sphere-card.theme-light {
+            background: #f1f0ec;
+            color: #111111;
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sphere-card.theme-dark {
+            background: #1b1c20;
+            color: #f4f4f4;
+        }
+
+        .sphere-card.theme-accent {
+            background: linear-gradient(135deg, #2541b2 0%, #172554 100%);
+            color: #ffffff;
+            border-color: rgba(147, 197, 253, 0.35);
+        }
+
+        .sphere-card.theme-warm {
+            background: linear-gradient(135deg, #f3f1ed 55%, #ff5a1f 100%);
+            color: #111111;
+        }
+
+        .sphere-card.is-hovered {
+            z-index: 9999 !important;
+            border-color: #ffffff;
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.5);
+        }
+
+        .sc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            opacity: 0.65;
+        }
+
+        .sc-metric {
+            font-family: "Archivo", sans-serif;
+            font-weight: 800;
+            font-size: 32px;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+        }
+
+        .sc-title {
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+        }
+
+        /* =========================================================
+           СЕКЦИЯ 3: ОБО МНЕ (ЧЁРНЫЙ ФОН + БЕЛЫЙ БЕГУЩИЙ СВЕТ ПО СВЕТЛО-СЕРОМУ ТЕКСТУ)
+           ========================================================= */
+        .about-dark-section {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            min-height: 100vh;
+            background-color: #0d0d0f;
+            color: #c2c2c8;
+            padding: 120px 48px 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 64px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .about-dark-inner {
+            width: 100%;
+            max-width: 1344px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 56px;
+        }
+
+        .about-kicker-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #9b9ba3;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Большой заголовок с бегущим белым лучом поверх светло-серого текста */
+        .about-big-statement {
+            font-family: "Archivo", sans-serif;
+            font-stretch: 106%;
+            font-variation-settings: "wdth" 106;
+            font-weight: 700;
+            font-size: clamp(38px, 6.2vw, 94px);
+            line-height: 0.96;
+            letter-spacing: -0.045em;
+            text-transform: uppercase;
+            max-width: 1180px;
+        }
+
+        .running-light-text {
+            display: inline-block;
+            color: #b8b8be;
+            background: linear-gradient(
+                110deg,
+                #b8b8be 0%,
+                #b8b8be 38%,
+                #ffffff 50%,
+                #b8b8be 62%,
+                #b8b8be 100%
+            );
+            background-size: 240% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: whiteBeamRun 4.5s linear infinite;
+        }
+
+        @keyframes whiteBeamRun {
+            0% {
+                background-position: 120% 0;
+            }
+            100% {
+                background-position: -120% 0;
+            }
+        }
+
+        /* Более мелкий шрифт ниже */
+        .about-secondary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 32px;
+            padding-top: 12px;
+        }
+
+        .about-small-block h3 {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #8f8f97;
+            margin-bottom: 12px;
+        }
+
+        .about-small-block p {
+            font-size: 15px;
+            line-height: 1.55;
+            font-weight: 400;
+            color: #b8b8be;
+        }
+
+        /* Бегущая строка с ключевыми смыслами и белым бегущим акцентом */
+        .about-marquee-wrap {
+            width: 100%;
+            overflow: hidden;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 22px 0;
+            margin-top: 12px;
+        }
+
+        .about-marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeScroll 24s linear infinite;
+        }
+
+        .about-marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+        .about-marquee-item {
+            font-family: "Archivo", sans-serif;
+            font-weight: 600;
+            font-size: clamp(20px, 2.4vw, 32px);
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            padding-right: 48px;
+            white-space: nowrap;
+        }
+
+        @keyframes marqueeScroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .about-dark-section {
+                padding: 88px 20px 104px;
+            }
+            .about-secondary-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        /* =========================================================
+           МОДАЛЬНОЕ ОКНО ПРИ НАЖАТИИ НА КАРТОЧКУ
+           ========================================================= */
+        .card-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 8, 10, 0.82);
+            backdrop-filter: blur(12px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .card-modal-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .card-modal {
+            width: 100%;
+            max-width: 540px;
+            background: #18181c;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            padding: 32px;
+            color: #ffffff;
+            position: relative;
+            transform: translateY(24px) scale(0.95);
+            transition: transform 0.45s var(--ease-wow);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
+        }
+
+        .card-modal-backdrop.is-open .card-modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .modal-close-btn:hover {
+            background: #ffffff;
+            color: #111111;
+        }
+
+        .modal-kicker {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.55);
+            margin-bottom: 10px;
+        }
+
+        .modal-metric-big {
+            font-family: "Archivo", sans-serif;
+            font-weight: 800;
+            font-size: 56px;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            color: #ffffff;
+            margin-bottom: 14px;
+        }
+
+        .modal-title {
+            font-family: "Archivo", sans-serif;
+            font-weight: 640;
+            font-size: 26px;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
+        }
+
+        .modal-desc {
+            font-size: 15px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.82);
+            margin-bottom: 22px;
+        }
+
+        .modal-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .modal-tags span {
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+
+        @media (max-width: 760px) {
+            .sphere-bg-watermark span {
+                white-space: normal;
+                font-size: 64px;
+            }
+            .sphere-drag-hint {
+                bottom: 76px;
+            }
+            .sphere-card {
+                width: 156px;
+                height: 112px;
+                padding: 10px 12px;
+            }
+            .sc-metric {
+                font-size: 24px;
+            }
+            .sc-title {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Закреплённый верхний навигатор (всегда поверх при прокрутке) -->
+<nav class="nav-pill" id="nav-pill">
+    <div class="nav-blob" id="nav-blob"></div>
+    <a href="#hero" class="active">Главная</a>
+    <a href="#cases">Мои кейсы</a>
+    <a href="#about">Обо мне</a>
+    <a href="#cases">Навыки</a>
+</nav>
+
+<!-- Закреплённая кнопка связи на одном уровне с навигатором -->
+<a href="https://t.me/rynashko" target="_blank" class="btn-dark header-contact">Связаться</a>
+
+<main class="hero-wrapper" id="hero">
+    <div class="stage" id="stage">
+        
+        <!-- Центральное фото -->
+        <div class="hero-photo" id="photo-box">
+            <img id="hero-img" src="rrr.png" alt="Егор Рынашко Видеомонтажёр">
+        </div>
+
+        <!-- Левая колонка: VIDEO EDITOR и подпись роли -->
+        <h1 class="hero-title">
+            <span class="line"><span>Video</span></span>
+            <span class="line"><span>Editor</span></span>
+        </h1>
+
+        <div class="role-subtitle">
+            Егор Рынашко видеомонтажёр и моушн-дизайнер
+        </div>
+
+        <div class="availability-status">
+            <span></span>Открыт к новым проектам
+        </div>
+
+        <!-- Правая колонка: крупный текст «Что делаю» с наклоном вглубь -->
+        <div class="right-doing">
+            <div class="right-doing-inner">
+                <span class="label">Что делаю</span>
+                <p>Собираю динамичные Reels, Shorts и ролики для YouTube и брендов, от ритмичной склейки и хуков до финального звука</p>
+            </div>
+        </div>
+
+        <!-- Софт внизу -->
+        <div class="software-logos">
+            <span>PREMIERE PRO</span>
+            <span>AFTER EFFECTS</span>
+            <span>DAVINCI</span>
+            <span>CAPCUT PRO</span>
+        </div>
+
+    </div>
+</main>
+
+<!-- Секция 2: Интерактивный 3D-шар кейсов -->
+<section class="sphere-section" id="cases">
+    <div class="sphere-bg-watermark" aria-hidden="true">
+        <span>МОИ КЕЙСЫ</span>
+    </div>
+
+    <div class="sphere-stage">
+        <div class="sphere-cloud" id="sphere-cloud"></div>
+    </div>
+
+    <div class="sphere-drag-hint">DRAG TO EXPLORE</div>
+</section>
+
+<!-- Секция 3: Обо мне (чёрный стильный фон + светло-серый текст с бегущим белым светом) -->
+<section class="about-dark-section" id="about">
+    <div class="about-dark-inner">
+        <div class="about-kicker-row">
+            <span>ОБО МНЕ</span>
+            <span>RYNASHKO / MOTION & EDITING</span>
+        </div>
+
+        <h2 class="about-big-statement">
+            <span class="running-light-text">МОНТАЖ ДЛЯ ТЕХ, КОМУ ВАЖЕН РИТМ, СМЫСЛ И УДЕРЖАНИЕ ЗРИТЕЛЯ</span>
+        </h2>
+
+        <div class="about-secondary-grid">
+            <div class="about-small-block">
+                <h3>Подход к кадру</h3>
+                <p>
+                    Каждый ролик собираю вокруг истории и темпа: убираю лишние паузы, усиливаю ключевые мысли графикой и держу внимание с первых секунд
+                </p>
+            </div>
+
+            <div class="about-small-block">
+                <h3>Звук и атмосфера</h3>
+                <p>
+                    Работаю с чистым балансом голоса, плотным саунд-дизайном и аккуратной цветокоррекцией, чтобы видео звучало и выглядело цельно на любом экране
+                </p>
+            </div>
+
+            <div class="about-small-block">
+                <h3>Форматы и задачи</h3>
+                <p>
+                    Делаю вертикальные ролики для Reels, Shorts и TikTok, динамичные выпуски для YouTube, экспертный контент и промо-ролики для брендов
+                </p>
+            </div>
+        </div>
+
+        <div class="about-marquee-wrap" aria-hidden="true">
+            <div class="about-marquee-track">
+                <span class="about-marquee-item running-light-text">ДИНАМИЧНЫЙ МОНТАЖ • САУНД-ДИЗАЙН • МОВЫ И ХУКИ • МОУШН-ГРАФИКА •</span>
+                <span class="about-marquee-item running-light-text">ДИНАМИЧНЫЙ МОНТАЖ • САУНД-ДИЗАЙН • МОВЫ И ХУКИ • МОУШН-ГРАФИКА •</span>
+                <span class="about-marquee-item running-light-text">ДИНАМИЧНЫЙ МОНТАЖ • САУНД-ДИЗАЙН • МОВЫ И ХУКИ • МОУШН-ГРАФИКА •</span>
+                <span class="about-marquee-item running-light-text">ДИНАМИЧНЫЙ МОНТАЖ • САУНД-ДИЗАЙН • МОВЫ И ХУКИ • МОУШН-ГРАФИКА •</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Модальное окно при нажатии на карточку шара -->
+<div class="card-modal-backdrop" id="card-modal-backdrop" aria-hidden="true">
+    <div class="card-modal" role="dialog" aria-modal="true">
+        <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Закрыть">×</button>
+        <span class="modal-kicker" id="modal-kicker">01 / КЕЙС</span>
+        <div class="modal-metric-big" id="modal-metric">1M+</div>
+        <h3 class="modal-title" id="modal-title">Миллионные просмотры в Reels</h3>
+        <p class="modal-desc" id="modal-desc">
+            Подробное описание результата
+        </p>
+        <div class="modal-tags" id="modal-tags"></div>
+    </div>
+</div>
+
+<script>
+    // 1. Масштабирование по ширине экрана без пустых полос по бокам
+    function updateStageScale() {
+        if (window.innerWidth > 760) {
+            const widthScale = window.innerWidth / 1440;
+            document.documentElement.style.setProperty('--scale', widthScale);
+        } else {
+            document.documentElement.style.setProperty('--scale', 1);
+        }
+    }
+    window.addEventListener('resize', updateStageScale);
+    updateStageScale();
+
+    // 2. Плавный индикатор в закреплённом меню навигации + отслеживание скролла
+    const navPill = document.getElementById('nav-pill');
+    const navBlob = document.getElementById('nav-blob');
+    const navLinks = Array.from(navPill.querySelectorAll('a'));
+
+    function moveBlob(activeLink) {
+        if (!activeLink) return;
+        navBlob.style.width = activeLink.offsetWidth + 'px';
+        navBlob.style.transform = `translateX(${activeLink.offsetLeft - 4}px)`;
+    }
+
+    function setActiveLink(targetLink) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        targetLink.classList.add('active');
+        moveBlob(targetLink);
+    }
+
+    window.addEventListener('load', () => {
+        const current = navPill.querySelector('a.active');
+        if (current) moveBlob(current);
+    });
+
+    window.addEventListener('resize', () => {
+        const current = navPill.querySelector('a.active');
+        if (current) moveBlob(current);
+    });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            const targetId = link.getAttribute('href');
+            setActiveLink(link);
+
+            if (targetId && targetId.startsWith('#')) {
+                const targetEl = document.querySelector(targetId);
+                if (targetEl) {
+                    e.preventDefault();
+                    targetEl.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+    });
+
+    const casesSection = document.getElementById('cases');
+    const aboutSection = document.getElementById('about');
+
+    window.addEventListener('scroll', () => {
+        const aboutTop = aboutSection.getBoundingClientRect().top;
+        const casesTop = casesSection.getBoundingClientRect().top;
+
+        if (aboutTop <= window.innerHeight * 0.4) {
+            if (!navLinks[2].classList.contains('active')) {
+                setActiveLink(navLinks[2]);
+            }
+        } else if (casesTop <= window.innerHeight * 0.45) {
+            if (!navLinks[1].classList.contains('active') && !navLinks[3].classList.contains('active')) {
+                setActiveLink(navLinks[1]);
+            }
+        } else {
+            if (!navLinks[0].classList.contains('active')) {
+                setActiveLink(navLinks[0]);
+            }
+        }
+    }, { passive: true });
+
+    // 3. Лёгкий параллакс фото за курсором
+    const heroImg = document.getElementById('hero-img');
+    window.addEventListener('mousemove', (e) => {
+        if (window.innerWidth <= 760) return;
+        const x = (e.clientX / window.innerWidth - 0.5) * -14;
+        const y = (e.clientY / window.innerHeight - 0.5) * -8;
+        heroImg.style.transform = `scale(1.03) translate(${x}px, ${y}px)`;
+    });
+
+    // 4. 3D-ШАР ИЗ КАРТОЧЕК (листается перетаскиванием, увеличивается при наведении, открывается по клику)
+    const sphereCardsData = [
+        {
+            num: '01',
+            tag: 'Reels & Shorts',
+            metric: '1M+',
+            title: 'Миллионные просмотры в Reels',
+            theme: 'theme-light',
+            desc: 'Смонтировал серию коротких вертикальных роликов с динамичным ритмом и саунд-дизайном, набравших более 1 000 000 органических просмотров за счёт сильных визуальных хуков в первые 2 секунды.',
+            tools: ['Premiere Pro', 'Sound Design', 'Viral Pacing']
+        },
+        {
+            num: '02',
+            tag: 'Retention',
+            metric: '94%',
+            title: 'Высокая досматриваемость',
+            theme: 'theme-dark',
+            desc: 'Продуманная структура удержания, смена планов каждые 1.5 секунды и акцентная анимация текста позволили поднять глубину просмотра на ключевых участках видео.',
+            tools: ['After Effects', 'Аналитика удержания', 'Кинетическая типографика']
+        },
+        {
+            num: '03',
+            tag: 'Production',
+            metric: '120+',
+            title: 'Реализованных проектов',
+            theme: 'theme-warm',
+            desc: 'Успешно закрыл более сотни коммерческих и блогерских задач: от динамичных экспертных роликов и подкастов до промо-видео и рекламных креативов.',
+            tools: ['YouTube & Shorts', 'Рекламные креативы', 'Монтаж под ключ']
+        },
+        {
+            num: '04',
+            tag: 'Speed',
+            metric: '24H',
+            title: 'Оперативная сборка под дедлайны',
+            theme: 'theme-accent',
+            desc: 'Выстроил быстрый пайплайн с кастомными пресетами анимации, библиотекой SFX и заготовками цветокоррекции для сдачи роликов в день съёмки без потери качества.',
+            tools: ['DaVinci Color', 'Кастомные пресеты', 'Быстрый продакшн']
+        },
+        {
+            num: '05',
+            tag: 'Motion',
+            metric: 'AE',
+            title: 'Моушн-графика и трекинг',
+            theme: 'theme-light',
+            desc: 'Создаю плавные 3D-привязки текста, графические вставки, шейповую анимацию и визуальные акценты, которые усиливают смысл речи спикера.',
+            tools: ['After Effects', '3D Camera Tracker', 'Motion Design']
+        },
+        {
+            num: '06',
+            tag: 'Sound',
+            metric: 'SFX',
+            title: 'Многослойный саунд-дизайн',
+            theme: 'theme-dark',
+            desc: 'Подбираю атмосферу, свиши, ударные акценты и выстраиваю чистый баланс голоса и музыки, чтобы видео ощущалось дорогим и живым.',
+            tools: ['Audio Mixing', 'SFX Layering', 'Voice Clarity']
+        },
+        {
+            num: '07',
+            tag: 'Color',
+            metric: 'LOG',
+            title: 'Цветокоррекция и стиль',
+            theme: 'theme-light',
+            desc: 'Работаю с исходниками в S-Log и D-Log, выравниваю скинтон, настраиваю контраст и киношный объём кадра под настроение проекта.',
+            tools: ['DaVinci Resolve', 'Color Grading', 'LUTs']
+        },
+        {
+            num: '08',
+            tag: 'Formats',
+            metric: '4K',
+            title: 'Адаптация под все площадки',
+            theme: 'theme-dark',
+            desc: 'Готовлю мастер-версии для YouTube, вертикальные форматы 9:16 для Reels, Shorts и TikTok с учётом безопасных зон интерфейса.',
+            tools: ['4K 60FPS', 'Safe Zones', 'Multi-format']
+        },
+        {
+            num: '09',
+            tag: 'Storytelling',
+            metric: 'HOOK',
+            title: 'Сценарный ритм и драматургия',
+            theme: 'theme-warm',
+            desc: 'Из сырого многочасового исходника вырезаю всё лишнее, собирая плотную, динамичную историю с понятной завязкой и финалом.',
+            tools: ['Story Cut', 'B-Roll', 'Dynamic Pacing']
+        },
+        {
+            num: '10',
+            tag: 'VFX',
+            metric: 'VFX',
+            title: 'Визуальные эффекты и переходы',
+            theme: 'theme-accent',
+            desc: 'Бесшовные склейки через движение камеры, маски, ротоскопинг и стилизованные эффекты, удерживающие взгляд зрителя.',
+            tools: ['Rotoscoping', 'Speed Ramping', 'Seamless Transitions']
+        },
+        {
+            num: '11',
+            tag: 'YouTube',
+            metric: 'CTR',
+            title: 'Интро и упаковка выпусков',
+            theme: 'theme-light',
+            desc: 'Собираю цепляющие тизеры в начале больших роликов, которые снижают отвал зрителей в первые 30 секунд выпуска.',
+            tools: ['YouTube Retention', 'Teaser Cut', 'Typography']
+        },
+        {
+            num: '12',
+            tag: 'Workflow',
+            metric: 'PRO',
+            title: 'Чёткая коммуникация и правки',
+            theme: 'theme-dark',
+            desc: 'Работаю по понятному ТЗ, предлагаю собственные креативные решения на монтаже и оперативно вношу правки по таймкодам.',
+            tools: ['Frame.io', 'Таймкоды', 'Ответственность']
+        }
+    ];
+
+    const sphereSection = document.getElementById('cases');
+    const sphereCloud = document.getElementById('sphere-cloud');
+    const modalBackdrop = document.getElementById('card-modal-backdrop');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalKicker = document.getElementById('modal-kicker');
+    const modalMetric = document.getElementById('modal-metric');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalTags = document.getElementById('modal-tags');
+
+    const sphereNodes = [];
+    const totalCards = sphereCardsData.length;
+
+    sphereCardsData.forEach((data, i) => {
+        const phi = Math.acos(1 - (2 * (i + 0.5)) / totalCards);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+
+        const el = document.createElement('div');
+        el.className = `sphere-card ${data.theme}`;
+        el.innerHTML = `
+            <div class="sc-top">
+                <span>${data.num}</span>
+                <span>${data.tag}</span>
+            </div>
+            <div class="sc-metric">${data.metric}</div>
+            <div class="sc-title">${data.title}</div>
+        `;
+
+        const node = {
+            el,
+            data,
+            x: Math.sin(phi) * Math.cos(theta),
+            y: Math.cos(phi),
+            z: Math.sin(phi) * Math.sin(theta),
+            hovered: false,
+            hoverScale: 1
+        };
+
+        el.addEventListener('mouseenter', () => {
+            node.hovered = true;
+            el.classList.add('is-hovered');
+        });
+
+        el.addEventListener('mouseleave', () => {
+            node.hovered = false;
+            el.classList.remove('is-hovered');
+        });
+
+        el.addEventListener('click', (e) => {
+            if (dragDistance > 6) return;
+            e.stopPropagation();
+            openCardModal(data);
+        });
+
+        sphereCloud.appendChild(el);
+        sphereNodes.push(node);
+    });
+
+    function openCardModal(data) {
+        modalKicker.textContent = `${data.num} / ${data.tag}`;
+        modalMetric.textContent = data.metric;
+        modalTitle.textContent = data.title;
+        modalDesc.textContent = data.desc;
+        modalTags.innerHTML = data.tools.map(t => `<span>${t}</span>`).join('');
+        modalBackdrop.classList.add('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCardModal() {
+        modalBackdrop.classList.remove('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    modalCloseBtn.addEventListener('click', closeCardModal);
+    modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeCardModal();
+    });
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCardModal();
+    });
+
+    let rotX = -0.18;
+    let rotY = 0.4;
+    let velX = 0;
+    let velY = 0.0032;
+    let isDragging = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let dragDistance = 0;
+
+    sphereSection.addEventListener('pointerdown', (e) => {
+        if (modalBackdrop.classList.contains('is-open')) return;
+        isDragging = true;
+        dragDistance = 0;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        dragDistance += Math.hypot(dx, dy);
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        velY = dx * 0.0055;
+        velX = -dy * 0.0055;
+        rotY += velY;
+        rotX += velX;
+    });
+
+    window.addEventListener('pointerup', () => {
+        isDragging = false;
+    });
+
+    function animateSphere() {
+        const anyHovered = sphereNodes.some(n => n.hovered);
+
+        if (!isDragging && !modalBackdrop.classList.contains('is-open')) {
+            if (anyHovered) {
+                velX *= 0.85;
+                velY *= 0.85;
+            } else {
+                velX *= 0.94;
+                velY = velY * 0.94 + 0.0028 * 0.06;
+            }
+            rotX += velX;
+            rotY += velY;
+        }
+
+        const radius = window.innerWidth < 760 ? 155 : Math.min(265, window.innerWidth * 0.19);
+        const perspective = 950;
+
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX);
+        const sinX = Math.sin(rotX);
+
+        sphereNodes.forEach(node => {
+            const x1 = node.x * cosY - node.z * sinY;
+            const z1 = node.z * cosY + node.x * sinY;
+
+            const y2 = node.y * cosX - z1 * sinX;
+            const z2 = z1 * cosX + node.y * sinX;
+
+            const depth = (z2 + 1) / 2;
+            const perspectiveFactor = perspective / (perspective - z2 * radius);
+            const baseScale = (0.58 + depth * 0.52) * perspectiveFactor;
+
+            const targetHoverScale = node.hovered ? 1.38 : 1;
+            node.hoverScale += (targetHoverScale - node.hoverScale) * 0.16;
+
+            const finalScale = baseScale * node.hoverScale;
+            const screenX = x1 * radius * perspectiveFactor;
+            const screenY = y2 * radius * perspectiveFactor;
+
+            const opacity = node.hovered ? 1 : (0.28 + depth * 0.72);
+            const zIndex = node.hovered ? 9999 : Math.round(depth * 1000);
+
+            node.el.style.transform = `translate3d(${screenX}px, ${screenY}px, 0) translate(-50%, -50%) scale(${finalScale})`;
+            node.el.style.opacity = opacity.toFixed(3);
+            node.el.style.zIndex = zIndex;
+        });
+
+        requestAnimationFrame(animateSphere);
+    }
+
+    animateSphere();
+</script>
+
+</body>
+</html>
